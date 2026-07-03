@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Camera, Save, Lock, Trash2, Mail, Phone, Hash, GraduationCap } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import { useAuth } from '@/components/AuthProvider';
@@ -20,8 +20,39 @@ export default function ProfilePage() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [pwd, setPwd] = useState({ current: '', next: '', confirm: '' });
   const [savingPwd, setSavingPwd] = useState(false);
+  const [tasks, setTasks] = useState([]);
+  const [notes, setNotes] = useState([]);
+  useEffect(() => {
+  async function loadData() {
+    try {
+      const { data: taskData } = await api.get('/tasks');
+      setTasks(taskData.tasks);
+
+      const { data: noteData } = await api.get('/notes');
+      setNotes(noteData.notes);
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
+  loadData();
+}, []);
+
+if (!user) return null;
 
   if (!user) return null;
+  useEffect(() => {
+  async function loadTasks() {
+    try {
+      const { data } = await api.get('/tasks');
+      setTasks(data.tasks);
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
+  loadTasks();
+}, []);
 
   async function saveProfile() {
     setSavingProfile(true);
@@ -115,7 +146,7 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-3 gap-2 mt-6">
             <div className="p-3 rounded-xl" style={{ background: 'var(--bg-primary)', border: '1px solid var(--bg-border)' }}>
-              <div className="text-xl font-extrabold" style={{ color: 'var(--accent)' }}>12</div>
+              <div className="text-xl font-extrabold" style={{ color: 'var(--accent)' }}>{tasks.length}</div>
               <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Tasks Done</div>
             </div>
             <div className="p-3 rounded-xl" style={{ background: 'var(--bg-primary)', border: '1px solid var(--bg-border)' }}>
@@ -123,7 +154,7 @@ export default function ProfilePage() {
               <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Attend.</div>
             </div>
             <div className="p-3 rounded-xl" style={{ background: 'var(--bg-primary)', border: '1px solid var(--bg-border)' }}>
-              <div className="text-xl font-extrabold" style={{ color: 'var(--warning)' }}>{Math.max(1, 2)}</div>
+              <div className="text-xl font-extrabold" style={{ color: 'var(--warning)' }}>{notes.length}</div>
               <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Notes</div>
             </div>
           </div>
